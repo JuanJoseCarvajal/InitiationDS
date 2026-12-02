@@ -1,0 +1,108 @@
+figma_variable_extract:
+  metadata:
+    file_key: string | null          # null when a snapshot does not carry it
+    source: live | snapshot          # live Figma MCP read, or an exported JSON snapshot
+    snapshot_path: string | null     # path of the snapshot; null for a live read
+    inspected_at: string
+    mode: read_only
+    evidence_level: observed
+
+  collections:
+    - id: string
+      name: string
+      default_mode_id: string
+      modes:
+        - mode_id: string
+          name: string
+      variable_count: number
+
+  variables:
+    - id: string
+      key: string
+      name: string
+      collection_id: string
+      collection_name: string
+      resolved_type: COLOR | FLOAT | STRING | BOOLEAN | unknown
+      scopes:
+        - string
+      code_syntax:
+        web: string
+        ios: string
+        android: string
+      hidden_from_publishing: boolean
+      values_by_mode:
+        - mode_id: string
+          mode_name: string
+          value: string
+          raw_value: object
+          alias_of:
+            variable_id: string
+            variable_name: string
+            collection_name: string
+      inferred_token:
+        role: string
+        tier: primitive | semantic | component_specific | unknown
+        type: color | dimension | font_family | font_weight | duration | cubic_bezier | number | stroke | border | transition | shadow | gradient | typography | other
+        data_type: string | number | color | boolean | object | array | null | unknown
+        mode_or_theme: string
+        evidence_level: inferred         # the role and tier are read from names and aliases, not stated by Figma
+      evidence:                          # evidence for the variable itself, as read from Figma
+        level: observed
+        source_label: figma_variables
+        confidence: high
+
+  applied_variables:
+    - node_id: string
+      node_name: string
+      node_type: string
+      property: string
+      variable_id: string
+      variable_name: string
+      collection_name: string
+      mode_name: string
+      resolved_value: string
+      evidence:
+        level: observed
+        source_label: figma_node_binding
+        confidence: high
+
+  hardcoded_values:
+    - node_id: string
+      node_name: string
+      node_type: string
+      property: string
+      value: string
+      evidence:                      # the hardcoded value found on the node
+        level: observed
+        source_label: figma_node_value
+        confidence: medium
+      suggested_token:               # optional; omit when there is no suggestion
+        role: string
+        evidence:                    # the suggestion is not read from the file
+          level: recommended
+          source_label: figma_token_suggestion
+          confidence: low
+
+  legacy_styles:
+    - id: string
+      name: string
+      style_type: paint | text | effect
+      mapped_variable: string
+      migration_needed: boolean
+      evidence:
+        level: observed
+        source_label: figma_style
+        confidence: medium
+
+  doc_gaps:
+    - field: string
+      reason: string
+      severity: blocker | warning | info
+
+  summary:
+    collection_count: number
+    variable_count: number
+    alias_count: number
+    applied_variable_count: number
+    hardcoded_value_count: number
+    legacy_style_count: number

@@ -1,0 +1,25 @@
+{
+  "name": "ds-documentation-prepass",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deterministic pre-pass that extracts React/TS component APIs and builds the batch inventory used by the /ds-batch command, plus the output validator.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "extract": "node extract-code.mjs",
+    "inventory": "node build-inventory.mjs",
+    "validate": "node validate-output.mjs",
+    "all": "node extract-code.mjs && node build-inventory.mjs"
+  },
+  "dependencies": {
+    "@babel/preset-typescript": "^7.29.7",
+    "glob": "^10.3.10",
+    "js-yaml": "^4.1.0",
+    "react-docgen": "^7.1.1",
+    "react-docgen-typescript": "^2.2.2",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

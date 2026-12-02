@@ -1,0 +1,46 @@
+request:
+  doc_type: foundation
+  name: Elevation
+  sources:
+    existing_docs:
+      - label: source_transcription
+        locator: inline_text
+  observed:
+    aliases:
+      - shadows
+      - shadow tokens
+      - surface tokens
+      - depth
+      - z-index
+    purpose: "Provide cues about surface depth and stacking order."
+    common_uses:
+      - elements above a map
+      - sheet above a map
+      - dialog above a screen
+      - snackbar above content
+      - fixed button bar while content scrolls behind
+    rules:
+      - "Use elevation to show how a component relates to other surfaces."
+      - "Use shadows only when a component is above the main surface."
+      - "Do not use shadows only to define boundaries; use color or borders instead."
+    shadow_types:
+      shallow_above:
+        uses:
+          - sheet header
+          - full-screen modal
+          - floating button dock
+      shallow_below:
+        uses:
+          - dialog
+          - menu
+          - popover
+          - date picker
+      deep_below:
+        uses:
+          - tooltip
+          - snackbar
+    constraints:
+      - "Shadows are only supported in light mode in this source."
+  output:
+    format: markdown
+    path: fixtures/foundation-elevation/expected.md

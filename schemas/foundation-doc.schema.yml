@@ -1,0 +1,204 @@
+foundation_doc:
+  metadata:
+    ds_name: string
+    foundation_name: string
+    foundation_type: overview | grid | color | iconography | motion | spacing | typography | accessibility | content | illustration | logos | elevation | border | radius | tokens | other
+    status: stable | beta | experimental | deprecated | unknown
+    lifecycle_status: design_beta | eng_alpha | eng_beta | partially_stable | stable | soon_deprecated | deprecated | unknown
+    version: string
+    changelog_url: string
+    feedback_channels:
+      - label: string
+        url_or_channel: string
+    page_feedback:
+      enabled: boolean
+      prompt: string
+    source_evidence:
+      - label: string
+        url: string
+        source_type: docs | figma | tokens | repo | standards | audit
+
+  overview:
+    summary: string
+    aliases:
+      - string
+    purpose: string
+    principles:
+      - name: string
+        description: string
+    relationship_to_system:
+      - string
+    taxonomy_groups:
+      - name: tokens | guidelines | styles | resources | other
+        description: string
+        items:
+          - name: string
+            description: string
+            lifecycle_status: design_beta | eng_alpha | eng_beta | partially_stable | stable | soon_deprecated | deprecated | unknown
+            canonical_path: string
+            child_pages:
+              - name: string
+                purpose: string
+
+  model:
+    core_concepts:
+      - term: string
+        definition: string
+    anatomy_or_framework:
+      - name: string
+        description: string
+    formulas:
+      - name: string
+        expression: string
+        rounding: string
+        purpose: string
+    decision_model:
+      - condition: string
+        recommendation: string
+    semantic_roles:
+      - name: string
+        purpose: string
+        avoid_when:
+          - string
+    emphasis_levels:
+      - name: string
+        purpose: string
+    interaction_states:
+      - name: string
+        visual_rule: string
+
+  usage:
+    when_to_apply:
+      - string
+    when_to_avoid:
+      - rule: string
+        alternative: string
+    do:
+      - string
+    dont:
+      - string
+    caution:
+      - string
+    examples:
+      - name: string
+        description: string
+    related_foundations:
+      - name: string
+        relationship: string
+
+  scales_tokens_assets:
+    scales:
+      - name: string
+        description: string
+        values:
+          - name: string
+            value: string
+            use_case: string
+    tokens:
+      - token: string
+        role: string
+        tier: primitive | semantic | component_specific | unknown
+        type: color | dimension | font_family | font_weight | duration | cubic_bezier | number | stroke | border | transition | shadow | gradient | typography | other
+        value: string
+        data_type: string | number | color | boolean | object | array | null | unknown
+        mode_or_theme: string
+        platforms:
+          - ios
+          - android
+          - web
+          - unknown
+        use_case: string
+        description: string
+    token_pairings:
+      - name: string
+        tokens:
+          - string
+        required: boolean
+        use_case: string
+        accessibility_reason: string
+    support_matrix:
+      axes:
+        - string
+      rows:
+        - label: string
+          values:
+            - string
+    assets:
+      - name: string
+        type: icon | font | template | library | file | package | other
+        url: string
+        usage: string
+    library:
+      searchable: boolean
+      filterable: boolean
+      picker_available: boolean
+      migration_guidance: boolean
+    # Optional. The next fields are produced by tokens-scales-assets-agent.
+    tiers:                               # tokens grouped by tier
+      primitive:
+        - string
+      semantic:
+        - string
+      component_specific:
+        - string
+      unknown:
+        - string
+    composite_tokens:
+      - token: string
+        combines:
+          - string
+        use_case: string
+    modes:
+      - string                           # modes and themes the tokens cover
+    platforms:
+      - string
+    missing_or_ambiguous:
+      - item: string
+        reason: string                   # missing value, ambiguous role, ungoverned alias, hardcoded value
+    claims:
+      - claim: string
+        evidence_level: observed | inferred | recommended | needs_validation
+        source_label: string
+        confidence: high | medium | low
+
+  implementation:
+    design_tools:
+      - tool: string
+        guidance: string
+    code:
+      packages:
+        - name: string
+          url: string
+      examples:
+        - language: string
+          code: string
+    governance:
+      custom_values_allowed: boolean
+      defaults_required: boolean
+      override_rules:
+        - string
+      validation_tools:
+        - name: string
+          usage: string
+      exception_process: string
+      contribution_process: string
+      contribution_questions:
+        - string
+
+  accessibility:
+    requirements:
+      - string
+    testing:
+      - check: string
+        method: string
+        status: required | recommended | optional | unknown
+    standards:
+      - name: string
+        url: string
+
+  quality:
+    missing_sections:
+      - string
+    unresolved_questions:
+      - string
+    confidence: high | medium | low

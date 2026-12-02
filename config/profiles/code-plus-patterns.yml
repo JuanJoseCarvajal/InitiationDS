@@ -1,0 +1,125 @@
+# Code-plus-patterns quality gate profile.
+#
+# Applies when two inputs are available:
+#   1. Component source code (plus the deterministic extracted-API JSON).
+#   2. The internal usage training artifacts:
+#      - training/usage-layer-patterns.md   (usage-layer writing standard)
+#      - training/usage-playbooks/*.md      (per-archetype decision playbooks)
+#      - training/usage-playbooks/archetype-map.yml
+#
+# Compared with `code-only`, the usage layer stops being scaffolding:
+# decision guidance, when-not-to-use alternatives, variant selection rules,
+# do/don't pairs, content formulas, and the machine-readable usage contract
+# are REQUIRED, written at evidence level `recommended` (pattern-derived)
+# and reconciled against component evidence (props, defaults, JSX).
+#
+# Only claims that depend on product-specific design intent (brand-specific
+# variant meaning, business-flow guidance, visual token bindings) remain
+# scaffolded as needs_validation.
+#
+# Referenced from config/quality-gates.yml under `profiles.code-plus-patterns`.
+
+profile:
+  id: code-plus-patterns
+  description: >
+    Use when source code and the internal usage training artifacts are both
+    available. Produces a publishable doc with a complete usage layer
+    (human-readable decision guidance plus a machine-readable usage.yml
+    contract) while still exposing design-intent gaps.
+  applies_to: [component]
+
+# Inputs this profile requires. The orchestrator must fail fast to the
+# code-only profile when any of these is missing.
+required_training_inputs:
+  - training/usage-layer-patterns.md
+  - training/usage-playbooks/archetype-map.yml
+
+# Quality gate overrides. Each entry is a rule id from config/quality-gates.yml.
+overrides:
+  downgrade_to_warning:
+    # Token bindings still live in token files / Figma variables, not in TSX.
+    - id: token_table_missing
+      reason: Token bindings live in token files / Figma variables, not in TSX.
+
+  # Rules that code-only downgraded but this profile RESTORES as blockers,
+  # because the playbooks make them satisfiable without designer input.
+  restored_blockers:
+    - id: dont_without_alternative
+      reason: Playbooks provide pattern-derived alternatives per archetype.
+    - id: variant_without_purpose
+      reason: Playbooks map variant dimensions (hierarchy, size, emphasis) to purposes.
+    - id: state_without_behavior
+      reason: Playbooks document interaction conventions per archetype.
+    - id: vague_guidance
+      reason: The usage-layer standard requires conditions on every rule.
+    - id: accessibility_no_keyboard
+      reason: Playbooks document keyboard conventions; runtime claims stay needs_validation.
+
+  # Foundation rules are not applicable to component-only batches.
+  ignore_for_component_runs:
+    - id: missing_categorization
+    - id: foundation_as_value_list
+    - id: missing_governance
+
+# Blockers that remain in force regardless of profile.
+hard_blockers:
+  - no_definition
+  - no_problem_or_purpose
+  - unevidenced_critical_claim
+  - unresolved_source_conflict
+  - usage_decision_missing
+  - dos_donts_minimum
+  - machine_contract_missing
+  - code_package_unverified
+
+# Evidence rules for the usage layer under this profile.
+usage_evidence_rules:
+  # Pattern-derived guidance is publishable at `recommended` and must carry
+  # the note "pattern-derived" so readers can distinguish it from observed
+  # behavior. When component evidence (props, defaults, JSX) confirms a
+  # playbook rule, upgrade to `inferred`. When component evidence contradicts
+  # a playbook rule, the component evidence wins and the divergence is noted.
+  default_level: recommended
+  note: pattern-derived
+  upgrade_on_code_confirmation: inferred
+  conflict_resolution: component_evidence_wins_and_note_divergence
+
+# Placeholders agents MUST emit when a field can only be authored with
+# product-specific design context. Smaller set than code-only: usage
+# guidance no longer scaffolds.
+scaffolding_markers:
+  brand_variant_purpose: "<!-- needs_validation: brand-specific variant purpose, source: design -->"
+  product_flow_guidance: "<!-- needs_validation: product-flow guidance, source: design -->"
+  visual_token: "<!-- needs_validation: token binding, source: tokens or figma -->"
+  runtime_behavior: "<!-- needs_validation: runtime behavior, source: a11y or QA review -->"
+
+# Required output additions when this profile is active.
+output_requirements:
+  frontmatter_fields:
+    - key: profile
+      value: code-plus-patterns
+    - key: archetype
+      derived_from: training/usage-playbooks/archetype-map.yml
+    - key: confidence
+      derived_from: evidence_summary
+  banner: |
+    > **Code + patterns draft.** Technical claims come from source code.
+    > Usage guidance marked *pattern-derived* follows the internal usage
+    > standard and needs product design ratification; sections marked
+    > `needs_validation` require design or runtime review.
+  evidence_section: required
+  sidecar_files:
+    - path: usage.yml            # next to index.md, one per component
+      schema: schemas/usage-contract.schema.yml
+  batch_meta_files:
+    - path: _meta/agents-guide.md   # repo-level guide for AI UI builders
+
+# Agents to skip, each with the condition that triggers the skip.
+# `no_design_source` is true when the request has neither a live Figma source
+# (Figma MCP) nor a design `snapshot` (exported variables JSON or inventory).
+# Either one is enough to run the extractor: live reads through Figma MCP,
+# a snapshot reads the exported file.
+skip_agents:
+  - id: figma-variable-doc-extractor-agent
+    skip_when: no_design_source
+    reason: Nothing to extract without a live Figma source or a design snapshot.

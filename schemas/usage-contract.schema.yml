@@ -1,0 +1,113 @@
+# Machine-readable usage contract emitted per component as `usage.yml`,
+# next to the human-readable `index.md`.
+#
+# Audience: AI agents and tooling that build UI with the design system.
+# Every field mirrors guidance that also exists in prose in `index.md`;
+# this file is the queryable, enforceable projection of that guidance.
+#
+# The rule syntax here is a PROJECTION of the authoring standard in
+# `training/usage-layer-patterns.md` § 6 (Machine-readable usage rules) and
+# of the playbooks in `training/usage-playbooks/`, not the same syntax.
+# The standard is the richer authoring vocabulary; this contract is the flat,
+# string-based form that is emitted per component and checked mechanically.
+#
+# Projection from the standard to this contract:
+#
+#   type
+#     accessibility    -> a11y
+#     state-behavior   -> state        timing, state cycles, dismissal
+#                      -> interaction  focus, keyboard, gestures
+#     dimension        -> dimension    (auxiliary type kept as its own value)
+#     cardinality, composition, pairing, content, placement, threshold,
+#     platform-context, substitution
+#                      -> same name, unchanged
+#
+#   id
+#     The contract uses a kebab-case id, unique within the design system
+#     (e.g. `button-one-primary-per-view`). The standard's own id
+#     (e.g. `CARD-BTN-001`) is kept in the optional `source_rule` field so a
+#     contract rule can be traced back to the playbook rule it came from.
+#
+#   selector, constraint
+#     The standard writes both as objects (`{ component, variant, props,
+#     context }` and `{ op, value, ... }`). The contract serializes each to a
+#     readable string a validator can check, e.g.
+#     selector   "button[variant=primary] within scope=screen"
+#     constraint "max_count 1"
+#
+#   Fields of the standard with no counterpart here (title, exceptions,
+#   source_label, autofix, tags) are not emitted. An exception that changes
+#   the verdict goes into the constraint string.
+
+usage_contract:
+  component: string                # PascalCase component name
+  package: string                  # import package; taken from `package.name` in the JSON extracted by `scripts/extract-code.mjs`; under `contract-plus-patterns`, from the package declared in the approved contract; if neither has one, write `needs_validation`; never inferred
+  category: action | input | navigation | feedback | overlay | data | layout | utility | ai
+  archetype: string                # playbook family from training/usage-playbooks/archetype-map.yml
+  status: stable | beta | experimental | deprecated | unknown
+  summary: string                  # one-sentence definition
+
+  use_when:
+    - string                       # positive selection criteria, one condition each
+
+  do_not_use_when:
+    - rule: string                 # misuse condition
+      use_instead: string          # component name (must exist in the same DS, or "none")
+      rationale: string            # user-centered reason
+
+  alternatives:
+    - component: string            # competing component in the same DS
+      choose_this_when: string
+      choose_alternative_when: string
+
+  variants:
+    - prop: string                 # real prop name from code.api
+      value: string                # real union member or example value
+      default: boolean
+      use_when: string             # selection criterion
+      evidence: observed | inferred | recommended | needs_validation
+
+  rules:
+    - id: string                   # kebab-case, unique within the DS, e.g. one-primary-per-view
+      source_rule: string          # optional; id of the playbook rule in the standard (e.g. CARD-BTN-001), for traceability
+      type: cardinality | pairing | content | placement | threshold | state | a11y | composition | interaction | substitution | platform-context | dimension
+      selector: string             # what the rule constrains (component, prop, value, or context), as a readable string
+      constraint: string           # the deterministic restriction, testable by a machine, as a readable string
+      alternatives:                # substitution rules only: component(s) to use instead
+        - string                   # component name (must exist in the same DS)
+      rationale: string            # user-centered reason
+      severity: error | warning | info
+      evidence: observed | inferred | recommended | needs_validation
+
+  content:
+    label_formula: string          # e.g. "{verb} {noun}"
+    casing: sentence | title | uppercase | custom | unknown
+    length_rules:
+      - string
+    forbidden:
+      - string                     # content anti-rules, e.g. "Do not use 'Click here'"
+
+  composition:
+    valid_parents:
+      - string                     # component or region names; empty list means unrestricted
+    valid_children:
+      - string
+    pairs_with:
+      - component: string
+        relationship: string       # e.g. "labels", "triggers", "contains"
+    forbidden_combinations:
+      - with: string
+        reason: string
+
+  a11y_minimums:
+    - string                       # non-negotiable a11y requirements a UI builder must satisfy
+
+  props_guidance:
+    - prop: string                 # real prop name from code.api
+      guidance: string             # when/how an agent should set it
+      evidence: observed | inferred | recommended | needs_validation
+
+  quality:
+    evidence_profile: string       # active workflow profile
+    confidence: high | medium | low
+    needs_validation_count: integer

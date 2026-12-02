@@ -1,0 +1,361 @@
+# Example map from component names to usage-playbook archetypes. It comes from
+# a real React design system of about 70 components. Replace it with your own
+# components or extend it.
+#
+# If a component name is not listed, component-taxonomy-agent uses the alias
+# tables in the playbooks (training/usage-playbooks/*.md). If nothing there
+# fits either, the archetype is `general`.
+#
+# Archetypes: actions-menus | selection-controls | text-inputs-forms |
+# pickers-steppers | overlays | feedback-status | progress-loading |
+# navigation | content-display | data-tables-charts | general
+archetype_map:
+  Accordion:
+    archetype: content-display
+    nearest_components: [accordion, tree-view]
+    notes: Header + collapsible single-level panel; progressive disclosure.
+
+  Alert:
+    archetype: feedback-status
+    nearest_components: [alert, inline-notification, callout]
+    notes: In-context status message with info/success/warning/error severity.
+
+  Badge:
+    archetype: feedback-status
+    nearest_components: [badge, dot, status-dot]
+    notes: Count/presence indicator anchored to a parent.
+
+  Breadcrumb:
+    archetype: navigation
+    nearest_components: [breadcrumb]
+    notes: Secondary trail showing position in a content hierarchy.
+
+  Button:
+    archetype: actions-menus
+    nearest_components: [button]
+    notes: Executes an action on press.
+
+  ButtonGroup:
+    archetype: actions-menus
+    nearest_components: [button-group, button-bar]
+    notes: Set of 2-3 related buttons.
+
+  ButtonSplit:
+    archetype: actions-menus
+    nearest_components: [combo-button, split-button, menu-button]
+    notes: Default action button + chevron opening alternatives.
+
+  Card:
+    archetype: content-display
+    nearest_components: [card]
+    notes: Self-contained vertically layered unit about a single topic.
+
+  Checkbox:
+    archetype: selection-controls
+    nearest_components: [checkbox]
+    notes: Zero, one, or many independent selections.
+
+  Choicebox:
+    archetype: selection-controls
+    nearest_components: [tile, checkbox, radio]
+    notes: Selectable art-bearing box; choice-as-state with card-like surface.
+
+  Cluster:
+    archetype: general
+    nearest_components: []
+    notes: Layout primitive for grouping/wrapping inline items; no playbook equivalent.
+
+  Combobox:
+    archetype: pickers-steppers
+    nearest_components: [combo-box, dropdown, select]
+    notes: One option from a long/filterable list, optionally free text.
+
+  Datepicker:
+    archetype: pickers-steppers
+    nearest_components: [date-picker, calendar]
+    notes: Picks an absolute date or date range.
+
+  DatepickerCalendar:
+    archetype: pickers-steppers
+    nearest_components: [calendar, date-picker]
+    notes: Composite - grid surface inside the Datepicker parent.
+
+  DropdownMenu:
+    archetype: actions-menus
+    nearest_components: [menu, dropdown-menu, overflow-menu]
+    notes: Temporary surface listing interactive action options.
+
+  EmptyState:
+    archetype: feedback-status
+    nearest_components: [empty-state, zero-state]
+    notes: What to show when a container has no content.
+
+  FAB:
+    archetype: actions-menus
+    nearest_components: [button, icon-button]
+    notes: Floating action button; primary action trigger.
+
+  FieldHint:
+    archetype: text-inputs-forms
+    nearest_components: [helper-text, hint]
+    notes: Helper/hint text below a field; part of canonical field anatomy.
+
+  FileUpload:
+    archetype: text-inputs-forms
+    nearest_components: [file-uploader, dropzone]
+    notes: Upload/attach files with per-file status (composite uploader).
+
+  FormHeader:
+    archetype: text-inputs-forms
+    nearest_components: [form, form-layout]
+    notes: Composite - header sub-part of the form container.
+
+  Grid:
+    archetype: general
+    nearest_components: []
+    notes: Layout primitive; no playbook equivalent.
+
+  GridColumn:
+    archetype: general
+    nearest_components: []
+    notes: Layout primitive; composite of Grid.
+
+  Icon:
+    archetype: general
+    nearest_components: []
+    notes: Utilitarian visual primitive; no playbook equivalent.
+
+  IconButton:
+    archetype: actions-menus
+    nearest_components: [icon-button, button]
+    notes: Button whose only content is an icon.
+
+  Input:
+    archetype: text-inputs-forms
+    nearest_components: [text-input]
+    notes: Single-line free text entry; the base field.
+
+  InputAffordance:
+    archetype: text-inputs-forms
+    nearest_components: [text-input]
+    notes: Composite - leading/trailing enhancer slot of the Input field.
+
+  Label:
+    archetype: text-inputs-forms
+    nearest_components: [text-input, form]
+    notes: Persistent field label; part of canonical field anatomy.
+
+  Link:
+    archetype: actions-menus
+    nearest_components: [link]
+    notes: Navigates to a destination; also a navigation member (inline link).
+
+  Menu:
+    archetype: actions-menus
+    nearest_components: [menu, menu-item]
+    notes: Temporary surface listing interactive options.
+
+  Modal:
+    archetype: overlays
+    nearest_components: [modal, dialog]
+    notes: Centered surface that blocks the page until resolved.
+
+  NumberStepper:
+    archetype: pickers-steppers
+    nearest_components: [stepper, number-input]
+    notes: Small integer count via +/- buttons; overlaps number-input in forms.
+
+  PageContainer:
+    archetype: general
+    nearest_components: []
+    notes: Layout primitive; page-level wrapper.
+
+  PageHeader:
+    archetype: general
+    nearest_components: []
+    notes: Layout/page-chrome primitive; structural region, no playbook equivalent.
+
+  PageIndicator:
+    archetype: navigation
+    nearest_components: [page-indicator]
+    notes: Dots showing sequential position across a short ordered set.
+
+  PageShell:
+    archetype: general
+    nearest_components: []
+    notes: Top-level page layout primitive; no playbook equivalent.
+
+  Pagination:
+    archetype: navigation
+    nearest_components: [pagination, select]
+    notes: Chunked navigation across large datasets/result sets.
+
+  Popover:
+    archetype: overlays
+    nearest_components: [popover]
+    notes: On-demand contextual layer anchored to a trigger; base overlay primitive.
+
+  Progress:
+    archetype: progress-loading
+    nearest_components: [progress-bar, progress-circle]
+    notes: Linear/circular advance of a process.
+
+  Radio:
+    archetype: selection-controls
+    nearest_components: [radio]
+    notes: Exactly one selection from a mutually exclusive set.
+
+  Result:
+    archetype: feedback-status
+    nearest_components: [empty-state]
+    notes: Full-page outcome/status state (success/error/empty result).
+
+  SearchInput:
+    archetype: text-inputs-forms
+    nearest_components: [search]
+    notes: Keyword query field with clear affordance.
+
+  SegmentedControl:
+    archetype: selection-controls
+    nearest_components: [segmented-control, content-switcher]
+    notes: Single choice among 2-5 visible options manipulating the current view.
+
+  Separator:
+    archetype: content-display
+    nearest_components: [divider]
+    notes: Static line separating content.
+
+  Skeleton:
+    archetype: progress-loading
+    nearest_components: [skeleton, shimmer]
+    notes: Shape of content that has not loaded yet; also adjacent to feedback-status.
+
+  Slider:
+    archetype: pickers-steppers
+    nearest_components: [slider, range-slider]
+    notes: One numeric value on a visible min-max track.
+
+  Slot:
+    archetype: general
+    nearest_components: []
+    notes: Composition/utility primitive; no playbook equivalent.
+
+  Spotlight:
+    archetype: overlays
+    nearest_components: [popover, coachmark]
+    notes: Anchored contextual layer / spotlight tour step (popover family).
+
+  Stack:
+    archetype: general
+    nearest_components: []
+    notes: Layout primitive; no playbook equivalent.
+
+  StickyFooter:
+    archetype: general
+    nearest_components: []
+    notes: Layout/page-chrome primitive; persistent footer region.
+
+  Switch:
+    archetype: selection-controls
+    nearest_components: [switch, toggle]
+    notes: Binary on-off state applied immediately.
+
+  Table:
+    archetype: data-tables-charts
+    nearest_components: [table]
+    notes: Flexible layout table for smaller/paginated datasets.
+
+  TableBatchBar:
+    archetype: data-tables-charts
+    nearest_components: [batch-action-bar, toolbar]
+    notes: Composite - dataset-level batch action bar of the Table family.
+
+  TableContainer:
+    archetype: data-tables-charts
+    nearest_components: [table]
+    notes: Composite - wrapper of the Table family.
+
+  TableExpandRow:
+    archetype: data-tables-charts
+    nearest_components: [expandable-row, data-table]
+    notes: Composite - row-level expandable affordance of the Table family.
+
+  TablePaginationFooter:
+    archetype: data-tables-charts
+    nearest_components: [pagination, table]
+    notes: Composite - dataset-level pagination footer of the Table family.
+
+  TableSelectCell:
+    archetype: data-tables-charts
+    nearest_components: [checkbox, selection-control, table]
+    notes: Composite - row selection cell of the Table family.
+
+  TableSkeletonRows:
+    archetype: data-tables-charts
+    nearest_components: [skeleton, table]
+    notes: Composite - loading placeholder rows of the Table family.
+
+  TableSortHeader:
+    archetype: data-tables-charts
+    nearest_components: [data-table, table]
+    notes: Composite - sortable column header of the Table family.
+
+  TableToolbar:
+    archetype: data-tables-charts
+    nearest_components: [toolbar, search, filter-trigger]
+    notes: Composite - toolbar/search/filter control of the Table family.
+
+  TabsList:
+    archetype: navigation
+    nearest_components: [tabs]
+    notes: Switch between peer content groups in the same context.
+
+  Tag:
+    archetype: feedback-status
+    nearest_components: [tag, chip, pill]
+    notes: Keyword/status chip to identify, categorize, or filter.
+
+  Textarea:
+    archetype: text-inputs-forms
+    nearest_components: [textarea]
+    notes: Multiline / long-form text entry.
+
+  Thumbnail:
+    archetype: content-display
+    nearest_components: [avatar, thumbnail, media-item]
+    notes: Visual identifier/preview image; also used as uploaded-file media-item.
+
+  ThumbnailGroup:
+    archetype: content-display
+    nearest_components: [avatar, thumbnail]
+    notes: Composite - grouped set of Thumbnails.
+
+  TimePicker:
+    archetype: pickers-steppers
+    nearest_components: [time-picker]
+    notes: Picks a specific time or duration.
+
+  TimePickerPanel:
+    archetype: pickers-steppers
+    nearest_components: [time-picker]
+    notes: Composite - panel surface inside the TimePicker parent.
+
+  Toast:
+    archetype: feedback-status
+    nearest_components: [toast, snackbar]
+    notes: Transient action feedback that auto-dismisses.
+
+  Tooltip:
+    archetype: overlays
+    nearest_components: [tooltip]
+    notes: Brief supplementary text revealed on hover or focus.
+
+  Typography:
+    archetype: general
+    nearest_components: []
+    notes: Text/style primitive; no playbook equivalent.
+
+  Walkthrough:
+    archetype: overlays
+    nearest_components: [popover, coachmark, spotlight]
+    notes: Multi-step guided tour built on anchored popover/coachmark steps.

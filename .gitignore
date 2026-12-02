@@ -1,0 +1,15 @@
+# Generated cache (rebuilt by scripts/extract-code.mjs)
+.cache/
+
+# Generated documentation (config/batch.config.yml output_dir)
+output/
+
+# Node dependencies
+scripts/node_modules/
+
+# macOS
+.DS_Store
+
+# Temporary files
+*.tmp
+*.log

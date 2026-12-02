@@ -1,0 +1,183 @@
+# Contract-plus-patterns quality gate profile.
+#
+# For design systems with no product code the workflow can read. Applies when
+# two inputs are available:
+#   1. An approved component contract: a YAML or Markdown file that declares
+#      the component's props, variants and states, and its package when known.
+#      The request gives it in `sources.contract`, and approved team decisions
+#      in `sources.decisions`. A design `snapshot` (exported Figma variables or
+#      inventory JSON) in `sources.design` adds design context.
+#   2. The internal usage training artifacts:
+#      - training/usage-layer-patterns.md   (usage-layer writing standard)
+#      - training/usage-playbooks/*.md      (per-archetype decision playbooks)
+#      - training/usage-playbooks/archetype-map.yml
+#
+# The usage layer is built exactly as in code-plus-patterns: decision guidance,
+# when-not-to-use alternatives, variant selection rules, do/don't pairs,
+# content formulas and the machine-readable usage contract are REQUIRED,
+# written at evidence level `recommended` (pattern-derived).
+#
+# What changes is the technical source. The approved contract replaces the
+# extracted code API, and the contract and any approved team decision count as
+# `observed` evidence. Where the contract and a playbook disagree, the contract
+# wins and the divergence is noted.
+#
+# Referenced from config/quality-gates.yml under `profiles.contract-plus-patterns`.
+
+profile:
+  id: contract-plus-patterns
+  # Shares the usage-layer rules of code-plus-patterns. Every key is repeated
+  # below so this file reads on its own.
+  extends: code-plus-patterns
+  description: >
+    Use when the design system has no product code the workflow can read but
+    an approved component contract and a design snapshot exist, together with
+    the internal usage training artifacts. Produces a publishable doc with a
+    complete usage layer (human-readable decision guidance plus a
+    machine-readable usage.yml contract) while still exposing design-intent
+    gaps.
+  applies_to: [component]
+
+# Technical and design sources this profile reads.
+sources:
+  technical:
+    type: contract
+    request_field: sources.contract
+    required: true
+    format: [yaml, markdown]
+    declares: [props, variants, states]
+    # Optional. When absent, `code_package_unverified` is skipped and the
+    # package is published as needs_validation (see conditional_blockers).
+    # The package is never inferred.
+    may_declare: [package]
+  decisions:
+    type: decision
+    request_field: sources.decisions
+    required: false
+  design:
+    type: snapshot
+    request_field: sources.design
+    required: false
+
+# Code pre-pass. scripts/extract-code.mjs and scripts/build-inventory.mjs do
+# not run, so there is no .cache/extracted/<Component>.json and no
+# inventory.yml. The contract is the authoritative source for `code.api`.
+# /ds-batch builds its component list from that inventory, so run each
+# component through ds-doc-orchestrator.
+pre_pass: none
+
+# Inputs this profile requires. Unlike code-plus-patterns, it cannot fall back
+# to code-only when these are missing: code-only needs source code and this
+# profile has none. The orchestrator returns `status: blocked` instead.
+required_training_inputs:
+  - training/usage-layer-patterns.md
+  - training/usage-playbooks/archetype-map.yml
+on_missing_training_inputs: block
+
+# Quality gate overrides. Each entry is a rule id from config/quality-gates.yml.
+overrides:
+  downgrade_to_warning:
+    # Token bindings live in token files / Figma variables, not in a contract.
+    - id: token_table_missing
+      reason: Token bindings live in token files / Figma variables, not in the contract.
+
+  # Rules that code-only downgrades but this profile RESTORES as blockers,
+  # because the playbooks and the contract make them satisfiable without
+  # designer input.
+  restored_blockers:
+    - id: dont_without_alternative
+      reason: Playbooks provide pattern-derived alternatives per archetype.
+    - id: variant_without_purpose
+      reason: The contract names the variants and the playbooks map their dimensions to purposes.
+    - id: state_without_behavior
+      reason: The contract lists the states and the playbooks document interaction conventions.
+    - id: vague_guidance
+      reason: The usage-layer standard requires conditions on every rule.
+    - id: accessibility_no_keyboard
+      reason: Playbooks document keyboard conventions; runtime claims stay needs_validation.
+
+  # Foundation rules are not applicable to component-only batches.
+  ignore_for_component_runs:
+    - id: missing_categorization
+    - id: foundation_as_value_list
+    - id: missing_governance
+
+# Blockers that remain in force regardless of profile.
+hard_blockers:
+  - no_definition
+  - no_problem_or_purpose
+  - unevidenced_critical_claim
+  - unresolved_source_conflict
+  - usage_decision_missing
+  - dos_donts_minimum
+  - machine_contract_missing
+
+# Blockers that apply only when a condition holds. `code_package_unverified`
+# is a blocker in every profile that has code. Here the reference is the
+# package the contract declares, not an extracted JSON.
+conditional_blockers:
+  - id: code_package_unverified
+    compare_against: contract.package
+    skip_when: contract_declares_no_package
+    on_skip: >
+      `code.package` and the usage.yml `package` are published as
+      needs_validation, using the `code_package` scaffolding marker.
+
+# Evidence rules. A contract or an approved team decision is a verified source.
+technical_evidence_rules:
+  approved_contract: observed
+  approved_decision: observed
+
+# Evidence rules for the usage layer under this profile.
+usage_evidence_rules:
+  # Pattern-derived guidance is publishable at `recommended` and must carry
+  # the note "pattern-derived". When the approved contract confirms a playbook
+  # rule, upgrade to `inferred`. A variant, state or rule that the contract or
+  # an approved decision states directly is `observed`, in index.md and in the
+  # usage.yml `evidence` field. When the contract contradicts a playbook rule,
+  # the contract wins and the divergence is noted.
+  default_level: recommended
+  note: pattern-derived
+  upgrade_on_contract_confirmation: inferred
+  approved_source_level: observed
+  conflict_resolution: approved_source_wins_and_note_divergence
+
+# Placeholders agents MUST emit when a field can only be authored with
+# product-specific design context.
+scaffolding_markers:
+  brand_variant_purpose: "<!-- needs_validation: brand-specific variant purpose, source: design -->"
+  product_flow_guidance: "<!-- needs_validation: product-flow guidance, source: design -->"
+  visual_token: "<!-- needs_validation: token binding, source: tokens or figma -->"
+  runtime_behavior: "<!-- needs_validation: runtime behavior, source: a11y or QA review -->"
+  code_package: "<!-- needs_validation: package name, source: contract -->"
+
+# Required output additions when this profile is active.
+output_requirements:
+  frontmatter_fields:
+    - key: profile
+      value: contract-plus-patterns
+    - key: archetype
+      derived_from: training/usage-playbooks/archetype-map.yml
+    - key: confidence
+      derived_from: evidence_summary
+  banner: |
+    > **Contract + patterns draft.** Technical claims come from the approved
+    > component contract. Usage guidance marked *pattern-derived* follows the
+    > internal usage standard and needs product design ratification; sections
+    > marked `needs_validation` require design or runtime review.
+  evidence_section: required
+  sidecar_files:
+    - path: usage.yml            # next to index.md, one per component
+      schema: schemas/usage-contract.schema.yml
+  batch_meta_files:
+    - path: _meta/agents-guide.md   # repo-level guide for AI UI builders
+
+# Agents to skip, each with the condition that triggers the skip.
+# `no_design_source` is true when the request has neither a live Figma source
+# (Figma MCP) nor a design `snapshot` (exported variables JSON or inventory).
+# Either one is enough to run the extractor: live reads through Figma MCP,
+# a snapshot reads the exported file.
+skip_agents:
+  - id: figma-variable-doc-extractor-agent
+    skip_when: no_design_source
+    reason: Nothing to extract without a live Figma source or a design snapshot.

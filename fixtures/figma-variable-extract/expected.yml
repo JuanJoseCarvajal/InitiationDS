@@ -1,0 +1,98 @@
+figma_variable_extract:
+  metadata:
+    file_key: example_file
+    source: live
+    snapshot_path: null
+    inspected_at: example
+    mode: read_only
+    evidence_level: observed
+
+  collections:
+    - id: VariableCollectionId:1
+      name: Color
+      default_mode_id: "1:0"
+      modes:
+        - mode_id: "1:0"
+          name: Light
+        - mode_id: "1:1"
+          name: Dark
+      variable_count: 1
+
+  variables:
+    - id: VariableID:primary-bg
+      key: key-primary-bg
+      name: color/bg/primary
+      collection_id: VariableCollectionId:1
+      collection_name: Color
+      resolved_type: COLOR
+      scopes:
+        - FRAME_FILL
+        - SHAPE_FILL
+      code_syntax:
+        web: "var(--color-bg-primary)"
+        ios: ""
+        android: ""
+      hidden_from_publishing: false
+      values_by_mode:
+        - mode_id: "1:0"
+          mode_name: Light
+          value: "#ffffff"
+          raw_value:
+            r: 1
+            g: 1
+            b: 1
+            a: 1
+          alias_of:
+        - mode_id: "1:1"
+          mode_name: Dark
+          value: "alias: color/gray/900"
+          raw_value:
+            type: VARIABLE_ALIAS
+            id: VariableID:gray-900
+          alias_of:
+            variable_id: VariableID:gray-900
+            variable_name: color/gray/900
+            collection_name: Primitives
+      inferred_token:
+        role: background primary
+        tier: semantic
+        type: color
+        data_type: color
+        mode_or_theme: Light/Dark
+        evidence_level: inferred
+      evidence:
+        level: observed
+        source_label: figma_variables
+        confidence: high
+
+  applied_variables: []
+  hardcoded_values: []
+  legacy_styles:
+    - id: S:heading
+      name: Heading/Large
+      style_type: text
+      mapped_variable: ""
+      migration_needed: true
+      evidence:
+        level: observed
+        source_label: figma_style
+        confidence: medium
+
+  doc_gaps:
+    - field: variables.values_by_mode.alias_of
+      reason: The Dark mode aliases color/gray/900 in the Primitives collection, which is outside the extracted data, so its resolved value is unknown.
+      severity: warning
+    - field: code_syntax.ios
+      reason: iOS code syntax was not present.
+      severity: warning
+    - field: code_syntax.android
+      reason: Android code syntax was not present.
+      severity: warning
+
+  summary:
+    collection_count: 1
+    variable_count: 1
+    alias_count: 1
+    applied_variable_count: 0
+    hardcoded_value_count: 0
+    legacy_style_count: 1

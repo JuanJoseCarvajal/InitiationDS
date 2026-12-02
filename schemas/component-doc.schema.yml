@@ -1,0 +1,214 @@
+component_doc:
+  metadata:
+    ds_name: string
+    component_name: string
+    category: action | input | navigation | feedback | overlay | data | layout | utility | ai
+    archetype: string  # playbook family from training/usage-playbooks/archetype-map.yml, or "general"
+    status: stable | beta | experimental | deprecated | unknown
+    source_evidence:
+      - label: string
+        url: string  # optional; omit when the source has no URL (an approved contract, a design snapshot)
+        # `contract`, `decision` and `snapshot` cover a design system documented
+        # without product code: from an approved contract, a recorded design
+        # decision, or a snapshot of the design files.
+        source_type: figma | storybook | repo | docs | tokens | audit | contract | decision | snapshot
+
+  usage:
+    summary: string
+    problem_solved: string
+    when_to_use:
+      # Two accepted forms per item. The object form is preferred: it is what
+      # usage-decision-agent emits and it carries the evidence level.
+      - string                          # legacy form: the claim only
+      - claim: string                   # preferred form
+        evidence_level: observed | inferred | recommended
+    when_not_to_use:
+      - rule: string
+        alternative: string
+        rationale: string  # user-centered reason, required by the rule_without_rationale gate
+        evidence_level: observed | inferred | recommended | needs_validation  # optional; emitted by usage-decision-agent
+    decision:
+      # Decision layer: how to choose this component over its neighbors,
+      # and how to choose among its own variants. Sourced from the archetype
+      # playbook plus component evidence.
+      comparisons:
+        - alternative: string            # competing component name
+          choose_this_when: string
+          choose_alternative_when: string
+          dimensions:                    # optional comparison axes (purpose, labels, context...)
+            - string
+      emphasis_rules:
+        - string                         # e.g. hierarchy/emphasis pairing rules within a view
+      cardinality_rules:
+        - string                         # e.g. "Use one primary action per view"
+      decision_tree: string              # textual decision tree for the component family
+    # Optional. The next four are produced by usage-decision-agent
+    # (usage_decision.variant_selection / placement_rules / divergences /
+    # open_questions) and merged here beside `decision`.
+    variant_selection:
+      - prop: string                     # real prop from the extracted API
+        value: string                    # real union member
+        use_when: string
+        avoid_when: string
+        evidence_level: string
+    placement_rules:
+      - string
+    divergences:                         # playbook vs code conflicts, already resolved
+      - rule: string
+        playbook_position: string
+        code_evidence: string
+        resolution: string
+    open_questions:                      # product-intent gaps left as markers
+      - string
+    dos_donts:
+      - do: string                       # what to do, as an imperative caption
+        dont: string                     # the paired anti-pattern
+        rationale: string                # user-centered reason
+    variants:
+      - name: string
+        purpose: string
+        use_when:
+          - string
+        avoid_when:
+          - string
+    # Optional. Produced by variants-states-agent (`combination_rules`).
+    combination_rules:
+      allowed:
+        - string
+      forbidden:
+        - string
+    anatomy:
+      - part: string
+        required: boolean
+        description: string
+    formatting:
+      sizing:
+        - string
+      alignment:
+        - string
+      placement:
+        - string
+      composition:
+        - string
+    content:
+      casing: sentence | title | uppercase | custom | unknown
+      label_formula: string
+      length_rules:
+        - string
+      i18n_rules:
+        - string
+      forbidden:                         # optional; content anti-rules (usage-contract.schema.yml `content.forbidden`)
+        - string
+    behavior:
+      states:
+        # Two accepted forms per item. variants-states-agent emits the object form.
+        - string
+        - name: string
+          behavior: string
+          visual_requirements: string
+      mouse:
+        - string
+      keyboard:
+        - string
+      focus:
+        - string
+      responsive:
+        - string
+
+  style:
+    tokens:
+      - element: string
+        property: string
+        variant: string                  # optional; produced by style-tokens-agent
+        state: string
+        token: string
+        fallback_value: string
+    sizes:
+      - name: string
+        value: string
+        use_case: string
+    missing_tokens:                      # optional; produced by style-tokens-agent: properties with no token in the source
+      - string
+    contrast:                            # optional; produced by style-tokens-agent, rendered between GEN:contrast markers
+      - foreground_token: string
+        background_token: string
+        state: string
+        foreground_value: string
+        background_value: string
+        ratio: string
+    visual_assets:
+      anatomy_diagram: required | recommended | optional | not_applicable
+      variant_matrix: required | recommended | optional | not_applicable
+      state_matrix: required | recommended | optional | not_applicable
+      # Optional. Produced by anatomy-structure-agent (`visual_assets.layout_examples`,
+      # scalar form) and visual-spec-agent (`layout_examples`, object form with
+      # `scenarios`). Both forms are accepted.
+      layout_examples: required | recommended | optional | not_applicable
+      # layout_examples:                 # object form
+      #   required: required | recommended | optional | not_applicable
+      #   scenarios:
+      #     - string
+
+  code:
+    package: string                      # `package.name` from the extracted JSON; never inferred (gate code_package_unverified)
+    frameworks:
+      - name: string
+        status: official | community | unsupported | unknown
+        import_example: string
+        usage_example: string
+    api:
+      props:
+        - name: string
+          type: string                   # type name from the extractor; a union of literals is `enum` (main parser) or `union` (fallback parser), both mean the same thing
+          values:                        # optional; members of a literal union without quotes, null for any other type
+            - string                     # or `null` in place of the whole list; for a union the members live only here, not in `type`
+          default: string
+          required: boolean
+          description: string
+          deprecated: string | null      # optional; deprecation message from the extractor (`@deprecated` tag), null when not deprecated
+      events:
+        - name: string
+          description: string
+      slots:
+        - name: string
+          description: string
+
+  accessibility:
+    provided_by_system:
+      - string
+    designer_responsibilities:
+      - string
+    developer_responsibilities:
+      - string
+    keyboard_support:
+      - string
+    screen_reader_support:
+      - string
+    aria_rules:
+      - string
+    testing_status:
+      default_state: tested | manually_tested | partial | not_tested | unknown
+      advanced_states: tested | manually_tested | partial | not_tested | unknown
+      keyboard_navigation: tested | manually_tested | partial | not_tested | unknown
+      screen_reader: tested | manually_tested | partial | not_tested | unknown
+
+  related:
+    components:
+      - name: string
+        use_instead_when: string
+
+  agent_guidance:
+    # Machine-readable projection of the usage layer for AI agents that
+    # build UI with the design system. Serialized as a `usage.yml` sidecar
+    # next to `index.md`. Full shape: schemas/usage-contract.schema.yml.
+    contract_path: string  # output path of the usage.yml sidecar
+    rule_count: integer
+    rule_ids:
+      - string
+
+  quality:
+    missing_sections:
+      - string
+    unresolved_questions:
+      - string
+    confidence: high | medium | low

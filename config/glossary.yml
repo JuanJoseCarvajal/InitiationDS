@@ -1,0 +1,85 @@
+glossary:
+  # Output language of the generated docs. `request.language` overrides this
+  # default. Prose, headings and `section_titles` follow it. Evidence labels,
+  # schema keys, rule ids, front matter keys and code stay in English so
+  # scripts/validate-output.mjs can read them in every language.
+  language: en
+  supported_languages: [en, es]
+
+  casing:
+    ui_labels: sentence_case
+    headings: sentence_case
+    tokens: preserve_source
+
+  preferred_terms:
+    component: "component"
+    foundation: "foundation"
+    design_token: "design token"
+    semantic_token: "semantic token"
+    primitive_token: "primitive token"
+    component_token: "component-specific token"
+    accessibility: "accessibility"
+    focus_ring: "focus ring"
+
+  aliases:
+    elevation:
+      - shadow
+      - depth
+      - surface level
+      - z-index
+    typography:
+      - type
+      - font
+      - text style
+      - type style
+    spacing:
+      - space
+      - gap
+      - padding
+      - margin
+
+  # Title of each required section, by language. Keys are the `required_sections`
+  # keys of config/quality-gates.yml, which validates by key; its
+  # `section_schema_paths` ties each key to the schema path. The index.md
+  # heading for a section is the title in the active language.
+  section_titles:
+    component:
+      overview: { en: "Overview", es: "Descripción general" }
+      when_to_use: { en: "When to use", es: "Cuándo usarlo" }
+      when_not_to_use: { en: "When not to use", es: "Cuándo no usarlo" }
+      decision_guidance: { en: "Decision guidance", es: "Guía de decisión" }
+      anatomy: { en: "Anatomy", es: "Anatomía" }
+      variants_or_justification: { en: "Variants", es: "Variantes" }
+      behavior: { en: "Behavior", es: "Comportamiento" }
+      content: { en: "Content", es: "Contenido" }
+      style: { en: "Style", es: "Estilo" }
+      code: { en: "Code", es: "Código" }
+      accessibility: { en: "Accessibility", es: "Accesibilidad" }
+      dos_donts: { en: "Dos and don'ts", es: "Qué hacer y qué evitar" }
+      related_components: { en: "Related components", es: "Componentes relacionados" }
+    foundation:
+      overview: { en: "Overview", es: "Descripción general" }
+      purpose: { en: "Purpose", es: "Propósito" }
+      conceptual_model: { en: "Conceptual model", es: "Modelo conceptual" }
+      usage_rules: { en: "Usage rules", es: "Reglas de uso" }
+      categories_or_scale: { en: "Categories and scales", es: "Categorías y escalas" }
+      implementation: { en: "Implementation", es: "Implementación" }
+      accessibility_or_justification: { en: "Accessibility", es: "Accesibilidad" }
+      governance: { en: "Governance", es: "Gobernanza" }
+
+  # The terms below are English and apply to `en` output. No Spanish list is
+  # defined.
+  banned_or_discouraged:
+    - term: "click here"
+      replacement: "Use action-specific link or button text."
+    - term: "simply"
+      replacement: "Remove unless it adds meaning."
+    - term: "obviously"
+      replacement: "Remove."
+
+  tone:
+    - direct
+    - concise
+    - rule_based
+    - user_centered
+    - evidence_aware

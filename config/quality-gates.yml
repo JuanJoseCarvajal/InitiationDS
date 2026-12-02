@@ -1,0 +1,229 @@
+quality_gates:
+  # Structural gates are decided from the shape of the output (schema enums,
+  # unique ids, required sections, front matter, evidence labels, package
+  # names against the extracted JSON). They are checked by running
+  # scripts/validate-output.mjs, never reported by the agent that wrote the
+  # doc. Gates that need judgment, such as the editorial group, stay with
+  # editorial-review-agent and consistency-audit-agent.
+  verification:
+    structural_gates:
+      checked_by: scripts/validate-output.mjs
+      command: "node scripts/validate-output.mjs --out <output_dir>"
+      self_reporting: forbidden
+
+  shared:
+    blockers:
+      - id: no_definition
+        rule: "Document must define what the subject is."
+      - id: no_problem_or_purpose
+        rule: "Document must explain the problem or purpose."
+      - id: unevidenced_critical_claim
+        rule: "Critical visual, code, token, or accessibility claims must have evidence."
+      - id: unresolved_source_conflict
+        rule: "Conflicting official sources must be marked before publication."
+    warnings:
+      - id: no_feedback_channel
+        rule: "Document should include an owner or feedback channel."
+      - id: low_confidence
+        rule: "Document should expose low-confidence sections."
+
+  component:
+    required_sections:
+      - overview
+      - when_to_use
+      - when_not_to_use
+      - decision_guidance
+      - anatomy
+      - variants_or_justification
+      - behavior
+      - content
+      - style
+      - code
+      - accessibility
+      - dos_donts
+      - related_components
+    blockers:
+      - id: dont_without_alternative
+        rule: "Each 'do not use' rule must include an alternative."
+      - id: variant_without_purpose
+        rule: "Every variant must explain its purpose."
+      - id: variant_without_selection_rule
+        rule: "Every documented variant value must include a use_when selection criterion."
+      - id: state_without_behavior
+        rule: "Interactive states must describe behavior, not only appearance."
+      - id: accessibility_no_keyboard
+        rule: "Interactive components must cover keyboard behavior or mark it as needs_validation."
+      - id: token_table_missing
+        rule: "Style docs must include token mapping or explicitly mark tokens as missing."
+      - id: usage_decision_missing
+        rule: "Docs must include decision guidance against at least one alternative component, or state explicitly that the component has no overlapping alternative."
+      - id: dos_donts_minimum
+        rule: "Docs must include at least three Do/Don't pairs, each with a user-centered rationale."
+      - id: machine_contract_missing
+        rule: "A usage.yml contract validating against schemas/usage-contract.schema.yml must accompany the doc."
+      - id: machine_rule_untestable
+        rule: "Every machine rule constraint must be deterministic and verifiable; no vague constraints."
+      - id: code_package_unverified
+        rule: "The package or import cited in the `code` section or in usage.yml must match `package.name` in the extracted JSON (.cache/extracted/<Component>.json, field `package`). Components that share the same `package.manifest` must cite the same package. Under a profile with no code pre-pass (contract-plus-patterns) the reference is the package the approved contract declares."
+
+    # Maps each key of `required_sections` to the path(s) in
+    # schemas/component-doc.schema.yml (root key `component_doc`) where that
+    # section's content lives. Gates validate by section key; the schema keys
+    # differ, so this map is the only bridge between them.
+    # `match` defaults to `all` (every path non-empty); `any` accepts one.
+    # A path counts as non-empty when it holds content or an explicit
+    # `needs_validation` marker. `justified_in` lists paths where a note that
+    # the section does not apply also satisfies it.
+    section_schema_paths:
+      overview:
+        paths: [usage.summary, usage.problem_solved]
+      when_to_use:
+        paths: [usage.when_to_use]
+      when_not_to_use:
+        paths: [usage.when_not_to_use]
+      decision_guidance:
+        paths: [usage.decision]
+      anatomy:
+        paths: [usage.anatomy]
+      variants_or_justification:
+        paths: [usage.variants]
+        justified_in: [quality.missing_sections]
+      behavior:
+        paths: [usage.behavior]
+      content:
+        paths: [usage.content]
+      style:
+        paths: [style]
+      code:
+        paths: [code.package, code.api]
+      accessibility:
+        paths: [accessibility]
+      dos_donts:
+        paths: [usage.dos_donts]
+      related_components:
+        paths: [related.components]
+
+    # Maps gate ids that check one field to that field. A path that starts
+    # with `usage.yml:` resolves in schemas/usage-contract.schema.yml (root key
+    # `usage_contract`); every other path resolves in component-doc.schema.yml.
+    # Shared gates are listed here because their field depends on the doc type.
+    gate_schema_paths:
+      no_definition: usage.summary
+      no_problem_or_purpose: usage.problem_solved
+      dont_without_alternative: "usage.when_not_to_use[].alternative"
+      variant_without_purpose: "usage.variants[].purpose"
+      variant_without_selection_rule: "usage.variants[].use_when"
+      state_without_behavior: usage.behavior.states
+      accessibility_no_keyboard: accessibility.keyboard_support
+      token_table_missing: style.tokens
+      usage_decision_missing: usage.decision
+      dos_donts_minimum: usage.dos_donts
+      machine_contract_missing: agent_guidance.contract_path
+      machine_rule_untestable: "usage.yml:rules[].constraint"
+      code_package_unverified: [code.package, "usage.yml:package"]
+
+  foundation:
+    required_sections:
+      - overview
+      - purpose
+      - conceptual_model
+      - usage_rules
+      - categories_or_scale
+      - implementation
+      - accessibility_or_justification
+      - governance
+
+    # Same convention as `component.section_schema_paths`, resolved in
+    # schemas/foundation-doc.schema.yml (root key `foundation_doc`).
+    section_schema_paths:
+      overview:
+        paths: [overview.summary]
+      purpose:
+        paths: [overview.purpose]
+      conceptual_model:
+        paths: [model]
+      usage_rules:
+        paths: [usage]
+      categories_or_scale:
+        match: any
+        paths: [overview.taxonomy_groups, model.semantic_roles, scales_tokens_assets.scales]
+      implementation:
+        match: any
+        paths: [implementation.design_tools, implementation.code]
+      accessibility_or_justification:
+        paths: [accessibility.requirements]
+        justified_in: [quality.missing_sections]
+      governance:
+        paths: [implementation.governance]
+
+    gate_schema_paths:
+      no_definition: overview.summary
+      no_problem_or_purpose: overview.purpose
+      token_without_role: "scales_tokens_assets.tokens[].role"
+      missing_governance: implementation.governance.custom_values_allowed
+      accessibility_omitted: accessibility.requirements
+
+    blockers:
+      - id: foundation_as_value_list
+        rule: "Foundation docs cannot be only a list of values; they must explain intent and usage."
+      - id: missing_categorization
+        rule: "Foundation docs must categorize values, roles, states, or concepts."
+      - id: missing_governance
+        rule: "Foundation docs must explain whether custom values/assets are allowed."
+      - id: token_without_role
+        rule: "Tokens must include role or use case."
+      - id: figma_variable_unresolved_alias
+        rule: "Figma variable aliases used in documentation must resolve to a target or be marked as needs_validation."
+      - id: figma_hardcoded_value_unacknowledged
+        rule: "Hardcoded values observed in Figma must be documented as gaps or intentionally accepted."
+      - id: accessibility_omitted
+        rule: "Foundations with visual, motion, content, or interaction impact must include accessibility guidance."
+
+  editorial:
+    blockers:
+      - id: vague_guidance
+        rule: "Avoid vague guidance such as 'use when appropriate' without conditions."
+      - id: unsupported_absolute
+        rule: "Absolute words like always/never/must require strong evidence or governance."
+      - id: rule_without_rationale
+        rule: "Usage rules must state the user-centered reason, not only the prescription."
+    warnings:
+      - id: passive_voice
+        rule: "Prefer active voice."
+      - id: missing_examples
+        rule: "Important rules should include examples."
+
+# Profile overrides. Profiles selectively downgrade blockers to warnings
+# when an input source category is unavailable (e.g., code-only batches
+# without Figma or designer docs). Profiles never relax the `hard_blockers`
+# they define. The active profile is selected via batch.config.yml or the
+# per-request orchestrator input.
+profiles:
+  code-only:
+    path: profiles/code-only.yml
+    applies_to: [component]
+    description: >
+      Use when only component source code is available. Downgrades design-context
+      and usage-layer blockers to warnings, emits no usage.yml, and inserts
+      scaffolding placeholders for fields a designer must fill in later.
+      Superseded by code-plus-patterns for batches where the usage training
+      artifacts exist, and the automatic fallback when they are missing.
+  code-plus-patterns:
+    path: profiles/code-plus-patterns.yml
+    applies_to: [component]
+    description: >
+      Use when component source code is available together with the internal
+      usage training artifacts (training/usage-layer-patterns.md and
+      training/usage-playbooks/). The usage layer is required and written at
+      evidence level `recommended` (pattern-derived); only product-specific
+      design intent remains scaffolded as needs_validation.
+  contract-plus-patterns:
+    path: profiles/contract-plus-patterns.yml
+    applies_to: [component]
+    description: >
+      Use when the design system has no product code the workflow can read.
+      The technical source is an approved component contract (props, variants,
+      states) plus a design snapshot, together with the usage training
+      artifacts. No code pre-pass runs. Contract and approved decisions count
+      as `observed`; the usage layer is written at `recommended`
+      (pattern-derived), as in code-plus-patterns.

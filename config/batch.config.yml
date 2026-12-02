@@ -1,0 +1,60 @@
+# Batch mode configuration for ds-doc-batch-orchestrator.
+#
+# By default this points at the bundled example design system in
+# fixtures/sample-ds, so the pre-pass and the workflow run out of the box.
+# To document your own design system, change ds_repo_path and
+# component_globs below.
+#
+# Relative paths (ds_repo_path, output_dir, cache_dir) resolve against the root
+# of this repository, the folder that contains config/. Absolute paths work too.
+
+# Root folder of the design system repository to document.
+# For example: ../my-design-system or /absolute/path/to/my-design-system
+ds_repo_path: fixtures/sample-ds
+
+# Globs, relative to ds_repo_path, that select one source file per component.
+# The extractor derives the component name from the file name, or from the
+# parent folder when the file is index.tsx.
+component_globs:
+  - packages/react/src/**/*.tsx
+
+# Globs, relative to ds_repo_path, that are never treated as components.
+exclude_patterns:
+  - "**/*.test.tsx"
+  - "**/*.test.ts"
+  - "**/*.spec.tsx"
+  - "**/*.spec.ts"
+  - "**/*.stories.tsx"
+  - "**/*.stories.ts"
+  - "**/__tests__/**"
+  - "**/__mocks__/**"
+  - "**/node_modules/**"
+
+# Optional. Path to the tsconfig.json the extractor uses to resolve types and
+# path aliases, relative to ds_repo_path. When omitted, the extractor looks for
+# packages/react/tsconfig.json, packages/components/tsconfig.json,
+# packages/ui/tsconfig.json, tsconfig.json and tsconfig.build.json, in that
+# order. Set it when your tsconfig lives somewhere else.
+# tsconfig_path: packages/react/tsconfig.json
+
+# Where the generated documentation is written. Ignored by git.
+output_dir: ./output
+
+output_format: markdown
+
+# Language of the generated prose: en | es. Section keys and evidence labels
+# stay in English; section titles follow config/glossary.yml.
+language: en
+
+# code-only: technical layer extracted from the code.
+# code-plus-patterns: adds the usage layer from the files under training/.
+# Falls back to code-only if those files are missing.
+# contract-plus-patterns: for a design system without product code; works per
+# component with ds-doc-orchestrator, not with this batch config.
+profile: code-plus-patterns
+
+# Maximum number of components documented in parallel.
+concurrency: 4
+
+# Where the pre-pass writes extracted APIs and inventory.yml. Ignored by git.
+cache_dir: ./.cache

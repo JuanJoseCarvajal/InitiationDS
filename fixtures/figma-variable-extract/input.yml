@@ -1,0 +1,63 @@
+figma_request:
+  file_key: example_file
+  node_ids:
+    - "1:2"
+  inspect_pages: selected
+  include:
+    collections: true
+    variables: true
+    applied_variables: true
+    hardcoded_values: true
+    legacy_styles: true
+
+observed_figma_response:
+  collections:
+    - id: VariableCollectionId:1
+      name: Color
+      defaultModeId: "1:0"
+      modes:
+        - modeId: "1:0"
+          name: Light
+        - modeId: "1:1"
+          name: Dark
+      variableCount: 1
+  variables:
+    - id: VariableID:primary-bg
+      key: key-primary-bg
+      name: color/bg/primary
+      collectionId: VariableCollectionId:1
+      collectionName: Color
+      resolvedType: COLOR
+      scopes:
+        - FRAME_FILL
+        - SHAPE_FILL
+      codeSyntax:
+        WEB: "var(--color-bg-primary)"
+      hiddenFromPublishing: false
+      remote: false
+      valuesByMode:
+        - modeId: "1:0"
+          modeName: Light
+          value:
+            kind: value
+            value:
+              r: 1
+              g: 1
+              b: 1
+              a: 1
+          aliasOf:
+        - modeId: "1:1"
+          modeName: Dark
+          value:
+            kind: alias
+            id: VariableID:gray-900
+          aliasOf:
+            variableId: VariableID:gray-900
+            variableName: color/gray/900
+            collectionName: Primitives
+  legacyStyles:
+    text:
+      - id: S:heading
+        name: Heading/Large
+    paint: []
+    effect: []

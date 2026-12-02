@@ -1,0 +1,58 @@
+evidence_model:
+  levels:
+    observed:
+      description: "Directly verified from a source provided for the DS."
+      publishable: true
+      counts_as_observed:
+        - source: approved_contract
+          description: "An approved component contract (props, variants, states) supplied as the technical source when there is no product code."
+        - source: approved_decision
+          description: "A decision the design system team has approved and supplied as a source."
+    inferred:
+      description: "Deduced from multiple observed facts."
+      publishable: true
+      requires_note: true
+    recommended:
+      description: "Recommended by the documentation workflow pattern, not verified in the DS."
+      publishable: true
+      requires_note: true
+    missing:
+      description: "Expected information not found."
+      publishable: false
+    needs_validation:
+      description: "Requires runtime, accessibility, design owner, or platform validation."
+      publishable: true
+      requires_note: true
+
+  claim_types:
+    visual_spec:
+      minimum_level: observed
+    token_mapping:
+      minimum_level: observed
+    code_api:
+      minimum_level: observed
+    accessibility_behavior:
+      minimum_level: needs_validation
+    usage_guidance:
+      minimum_level: recommended
+      note: "Guidance derived from the internal playbooks is published at `recommended` with the note `pattern-derived`, as code-plus-patterns and contract-plus-patterns do. It rises to `inferred` when the code or an approved contract confirms it, and to `observed` when the contract or an approved decision states it directly."
+    editorial_guidance:
+      minimum_level: recommended
+
+  # Label printed next to a claim in index.md. `level` is a key of `levels`
+  # and `source` is the kind of source the claim comes from, for example
+  # `code`, `figma` or `contract`. Both stay in English in every output
+  # language so they can be read back mechanically.
+  inline_format: "[level · source]"
+  inline_example: "[observed · code]"
+
+  required_fields:
+    - claim
+    - evidence_level
+    - source_label
+    - confidence
+
+  confidence:
+    high: "Observed in official source or validated in runtime."
+    medium: "Inferred from partial evidence or aligned sources."
+    low: "Recommended pattern with limited DS-specific evidence."

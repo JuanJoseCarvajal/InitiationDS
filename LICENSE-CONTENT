@@ -1,0 +1,22 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Sho
+
+The written content of DS Documentation Workflow is licensed under the
+Creative Commons Attribution 4.0 International License. This covers:
+
+- docs/
+- training/
+- site/ (except the embedded D-DIN typeface by Datto Inc., which keeps
+  its SIL Open Font License 1.1)
+- media/
+
+You may share and adapt this material for any purpose, including
+commercially, as long as you give appropriate credit, link to the license
+and indicate if you made changes.
+
+License summary: https://creativecommons.org/licenses/by/4.0/
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Everything else in this repository is licensed under the MIT License.
+See LICENSE.

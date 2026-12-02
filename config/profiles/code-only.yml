@@ -1,0 +1,113 @@
+# Code-only quality gate profile.
+#
+# Applies when the only available source is component source code
+# (no Figma, no Storybook, no designer-authored docs, no token files).
+#
+# Critical claims (definition, evidence, source conflicts) remain blockers.
+# Claims that require design context are downgraded to warnings so the
+# workflow can still publish a useful first draft, marked clearly as
+# `code-only` in frontmatter and with scaffolding placeholders for the
+# fields a designer must fill in later.
+#
+# This profile is also the automatic fallback when code-plus-patterns cannot
+# run because its training artifacts are missing. The playbooks that satisfy
+# the usage-layer gates are then absent too, so those gates are downgraded
+# below and no usage.yml is emitted.
+#
+# Referenced from config/quality-gates.yml under `profiles.code-only`.
+
+profile:
+  id: code-only
+  description: >
+    Use when source code is the only available input. Generates a publishable
+    first draft that exposes design-context gaps instead of blocking on them.
+  applies_to: [component]
+
+# Quality gate overrides. Each entry is a rule id from config/quality-gates.yml.
+# `downgrade_to_warning` means: still surface the issue in audit.warnings,
+# do not add to audit.blockers, do not stop publishing.
+overrides:
+  downgrade_to_warning:
+    # Component blockers requiring designer-authored intent.
+    - id: variant_without_purpose
+      reason: Variant purpose comes from design intent; not extractable from code.
+    - id: dont_without_alternative
+      reason: When-not-to-use rules are design guidance; absent in code-only mode.
+    - id: state_without_behavior
+      reason: Interaction behavior beyond what code expresses needs design input.
+    - id: token_table_missing
+      reason: Token bindings live in token files / Figma variables, not in TSX.
+    - id: accessibility_no_keyboard
+      reason: Keyboard behavior may be implicit in ARIA props; mark needs_validation.
+
+    # Usage-layer blockers that need the training playbooks to satisfy.
+    - id: usage_decision_missing
+      reason: Decision guidance comes from the archetype playbooks, which this profile runs without.
+    - id: dos_donts_minimum
+      reason: Do/Don't pairs need playbook patterns; they stay scaffolded with the do_dont_example marker.
+    - id: variant_without_selection_rule
+      reason: Variant selection criteria come from playbooks or design intent; not extractable from code.
+    - id: machine_contract_missing
+      reason: This profile emits no usage.yml (sidecar_files is empty).
+    - id: machine_rule_untestable
+      reason: Without a usage.yml there are no machine rules to test.
+
+    # Editorial blockers that require design-context to satisfy.
+    - id: vague_guidance
+      reason: Code-only docs are scaffolds; sharper guidance lands when design fills gaps.
+
+  # Foundation rules are not applicable to component-only batches.
+  ignore_for_component_runs:
+    - id: missing_categorization
+    - id: foundation_as_value_list
+    - id: missing_governance
+
+# Blockers that remain in force regardless of profile. These guard against
+# publishing actively wrong content.
+hard_blockers:
+  - no_definition
+  - no_problem_or_purpose
+  - unevidenced_critical_claim
+  - unresolved_source_conflict
+  - code_package_unverified
+
+# Placeholders agents MUST emit when a field can only be authored with
+# design context. Used by publishing-agent to render visible TODO markers
+# in the generated Markdown, and by consistency-audit-agent to count
+# design-context gaps per component.
+scaffolding_markers:
+  variant_purpose: "<!-- needs_validation: variant purpose, source: design -->"
+  when_not_to_use: "<!-- needs_validation: when-not-to-use rules, source: design -->"
+  anatomy_part: "<!-- needs_validation: anatomy part description, source: design -->"
+  content_guideline: "<!-- needs_validation: content rule, source: content design -->"
+  visual_token: "<!-- needs_validation: token binding, source: tokens or figma -->"
+  keyboard_behavior: "<!-- needs_validation: keyboard behavior, source: a11y review -->"
+  do_dont_example: "<!-- needs_validation: do/don't example, source: design -->"
+
+# Required output additions when this profile is active. publishing-agent
+# reads this section.
+output_requirements:
+  frontmatter_fields:
+    - key: profile
+      value: code-only
+    - key: confidence
+      derived_from: evidence_summary  # observed/total ratio per doc
+  banner: |
+    > **Code-only draft.** This document was generated from source code alone.
+    > Sections marked `needs_validation` require design review before publication.
+  evidence_section: required  # always include the evidence summary block
+  # No usage.yml is emitted: the usage layer is scaffolding here, so there is
+  # nothing to project into a contract. Declaring the list empty tells
+  # publishing-agent and machine-usage-agent to write no sidecar.
+  sidecar_files: []
+
+# Agents to skip, each with the condition that triggers the skip.
+# `no_design_source` is true when the request has neither a live Figma source
+# (Figma MCP) nor a design `snapshot` (exported variables JSON or inventory).
+# Either one is enough to run the extractor: live reads through Figma MCP,
+# a snapshot reads the exported file. This profile also runs as a fallback
+# for requests that do carry design sources, so the skip cannot be blanket.
+skip_agents:
+  - id: figma-variable-doc-extractor-agent
+    skip_when: no_design_source
+    reason: Nothing to extract without a live Figma source or a design snapshot.
